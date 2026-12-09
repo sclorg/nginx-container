@@ -1,0 +1,135 @@
+version: 1
+
+specs:
+  distroinfo:
+    fedora40:
+      distros:
+        - fedora-40-x86_64
+      s2i_base: quay.io/fedora/s2i-core
+      base_image_tag: "40"
+      org: "fedora"
+      prod: "fedora"
+      pkgs: "nginx nginx-mod-stream nginx-mod-http-perl"
+      environment_setup: ""
+
+    rhel8:
+      distros:
+        - rhel-8-x86_64
+      s2i_base: ubi8/s2i-core
+      base_image_tag: "1"
+      org: "ubi8"
+      prod: "rhel8"
+      pkgs: "nss_wrapper-libs gettext hostname nginx nginx-mod-stream nginx-mod-http-perl"
+      environment_setup: >-4
+          yum -y module enable nginx:$NGINX_VERSION && \
+      license_terms: "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI"
+      micro_build_base: "ubi8/ubi"
+      micro_releasever: "8"
+      micro_pkgs: "@nginx:{{ spec.version }}/common findutils hostname nss_wrapper-libs gettext"
+      micro_platform: "el8"
+      micro_install_cmd: "dnf --installroot /mnt/rootfs --releasever {{ spec.micro_releasever }} --setopt install_weak_deps=false --nodocs install $INSTALL_PKGS -y"
+      micro_extra_copy: "COPY --from=build /etc/yum.repos.d/ubi.repo /etc/"
+
+    rhel9:
+      distros:
+        - rhel-9-x86_64
+      s2i_base: ubi9/s2i-core
+      base_image_tag: "1"
+      org: "ubi9"
+      prod: "rhel9"
+      pkgs: "nss_wrapper-libs gettext hostname nginx nginx-all-modules"
+      environment_setup: >-4
+          yum -y module enable nginx:$NGINX_VERSION && \
+      license_terms: "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI"
+
+    rhel10:
+      distros:
+        - rhel-10-x86_64
+      s2i_base: ubi10/s2i-core
+      base_image_tag: "1"
+      org: "ubi10"
+      prod: "rhel10"
+      pkgs: "nss_wrapper-libs gettext hostname nginx nginx-all-modules"
+      environment_setup: ""
+      license_terms: "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI"
+
+    c9s:
+      distros:
+        - centos-stream-9-x86_64
+      s2i_base: quay.io/sclorg/s2i-core-c9s
+      base_image_tag: "c9s"
+      org: "sclorg"
+      prod: "c9s"
+      pkgs: "nss_wrapper-libs gettext hostname nginx nginx-all-modules"
+      environment_setup: >-4
+          yum -y module enable nginx:$NGINX_VERSION && \
+      license_terms: "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI"
+      micro_build_base: "quay.io/centos/centos:stream9"
+      micro_releasever: "9"
+      micro_pkgs: "nginx-core findutils hostname nss_wrapper-libs gettext"
+      micro_platform: "el9"
+      micro_install_cmd: "dnf install --installroot /mnt/rootfs $INSTALL_PKGS --releasever {{ spec.micro_releasever }} --setopt install_weak_deps=false --nodocs -y"
+      micro_extra_copy: ""
+
+    c10s:
+      distros:
+        - centos-stream-10-x86_64
+      s2i_base: quay.io/sclorg/s2i-core-c10s
+      base_image_tag: "c10s"
+      org: "sclorg"
+      prod: "c10s"
+      pkgs: "nss_wrapper-libs gettext hostname nginx nginx-all-modules"
+      pkg_manager: "dnf"
+      environment_setup: ""
+      license_terms: "https://www.redhat.com/en/about/red-hat-end-user-license-agreements#UBI"
+
+  version:
+    "1.20":
+      version: "1.20"
+      short: "120"
+
+    "1.22":
+      version: "1.22"
+      short: "122"
+
+    "1.22-micro":
+      version: "1.22"
+      short: "122"
+      suffix: "-micro"
+
+    "1.24":
+      version: "1.24"
+      short: "124"
+
+    "1.26":
+      version: "1.26"
+      short: "126"
+
+matrix:
+  include:
+    - version: "1.20"
+      distros:
+        - rhel-9-x86_64
+
+    - version: "1.22"
+      distros:
+        - rhel-9-x86_64
+
+    - version: "1.22-micro"
+      distros:
+        - rhel-8-x86_64
+        - centos-stream-9-x86_64
+
+    - version: "1.24"
+      distros:
+        - rhel-8-x86_64
+        - rhel-9-x86_64
+        - centos-stream-9-x86_64
+
+    - version: "1.26"
+      distros:
+        - fedora-40-x86_64
+        - rhel-9-x86_64
+        - rhel-10-x86_64
+        - centos-stream-9-x86_64
+        - centos-stream-10-x86_64
